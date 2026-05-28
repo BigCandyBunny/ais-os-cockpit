@@ -51,4 +51,22 @@ describe('ProcessAreaCard', () => {
     expect(card.querySelector('[data-badge="overdue"]')?.textContent).toMatch(/1/)
     expect(card.querySelector('[data-badge="stalled"]')?.textContent).toMatch(/2/)
   })
+
+  it('links the heading to the ClickUp space when status.url is set', () => {
+    const linked: AreaStatus = { ...clean, url: 'https://app.clickup.com/123/v/o/s/456' }
+    const { container } = render(ProcessAreaCard, { props: { area: 'Projects', status: linked } })
+    const card = container.querySelector('[aria-label="Projects"]') as HTMLElement
+    const link = card.querySelector('header a') as HTMLAnchorElement | null
+    expect(link).toBeTruthy()
+    expect(link?.getAttribute('href')).toBe('https://app.clickup.com/123/v/o/s/456')
+    expect(link?.getAttribute('target')).toBe('_blank')
+    expect(link?.textContent).toMatch(/Projects/)
+  })
+
+  it('renders the heading without an anchor when status.url is omitted', () => {
+    const { container } = render(ProcessAreaCard, { props: { area: 'Projects', status: clean } })
+    const card = container.querySelector('[aria-label="Projects"]') as HTMLElement
+    expect(card.querySelector('header a')).toBeNull()
+    expect(card.textContent).toMatch(/Projects/)
+  })
 })

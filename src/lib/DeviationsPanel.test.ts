@@ -62,4 +62,32 @@ describe('DeviationsPanel', () => {
     expect(overdueSection).toBeTruthy()
     expect(stalledSection).toBeTruthy()
   })
+
+  it('wraps task names in links when task.url is set', () => {
+    const withUrls: Record<string, AreaStatus> = {
+      Projects: { counts: { open: 1, done: 0 }, overdue: [], stalled: [] },
+      DemoCases: { counts: { open: 0, done: 0 }, overdue: [], stalled: [] },
+      Marketing: {
+        counts: { open: 4, done: 1 },
+        overdue: [{ id: 't1', name: 'late item', url: 'https://app.clickup.com/t/t1' }],
+        stalled: [{ id: 't2', name: 'silent item', url: 'https://app.clickup.com/t/t2' }],
+      },
+      Accounting: { counts: { open: 0, done: 0 }, overdue: [], stalled: [] },
+    }
+    const { container } = render(DeviationsPanel, { props: { areas: withUrls } })
+    const overdueLink = container.querySelector('[data-deviation="overdue"] a') as HTMLAnchorElement | null
+    const stalledLink = container.querySelector('[data-deviation="stalled"] a') as HTMLAnchorElement | null
+    expect(overdueLink?.getAttribute('href')).toBe('https://app.clickup.com/t/t1')
+    expect(overdueLink?.getAttribute('target')).toBe('_blank')
+    expect(overdueLink?.textContent).toMatch(/late item/)
+    expect(stalledLink?.getAttribute('href')).toBe('https://app.clickup.com/t/t2')
+    expect(stalledLink?.textContent).toMatch(/silent item/)
+  })
+
+  it('shows plain task name when task.url is omitted', () => {
+    const { container } = render(DeviationsPanel, { props: { areas: withDeviations() } })
+    const overdueItem = container.querySelector('[data-deviation="overdue"]') as HTMLElement
+    expect(overdueItem.querySelector('a')).toBeNull()
+    expect(overdueItem.textContent).toMatch(/late project task/)
+  })
 })

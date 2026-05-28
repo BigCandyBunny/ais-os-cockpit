@@ -9,7 +9,11 @@
 
 <article class="area-card" aria-label={area} data-state={state}>
   <header>
-    <h2>{area}</h2>
+    {#if status.url}
+      <h2><a href={status.url} target="_blank" rel="noopener noreferrer">{area}</a></h2>
+    {:else}
+      <h2>{area}</h2>
+    {/if}
     {#if deviating}
       <div class="badges">
         {#if status.overdue.length > 0}
@@ -63,6 +67,17 @@
     color: var(--text-h);
     margin: 0;
     font-variation-settings: 'SOFT' 0, 'WONK' 0;
+  }
+
+  h2 a {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.15s;
+  }
+
+  h2 a:hover {
+    border-bottom-color: var(--accent);
   }
 
   .badges {

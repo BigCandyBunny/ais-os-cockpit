@@ -37,7 +37,11 @@
         <ul>
           {#each overdue as item (item.task.id ?? item.task.name)}
             <li data-deviation="overdue">
-              <span class="task">{item.task.name ?? 'unnamed task'}</span>
+              {#if item.task.url}
+                <a href={item.task.url} target="_blank" rel="noopener noreferrer" class="task">{item.task.name ?? 'unnamed task'}</a>
+              {:else}
+                <span class="task">{item.task.name ?? 'unnamed task'}</span>
+              {/if}
               <span class="area">{item.area}</span>
             </li>
           {/each}
@@ -51,7 +55,11 @@
         <ul>
           {#each stalled as item (item.task.id ?? item.task.name)}
             <li data-deviation="stalled">
-              <span class="task">{item.task.name ?? 'unnamed task'}</span>
+              {#if item.task.url}
+                <a href={item.task.url} target="_blank" rel="noopener noreferrer" class="task">{item.task.name ?? 'unnamed task'}</a>
+              {:else}
+                <span class="task">{item.task.name ?? 'unnamed task'}</span>
+              {/if}
               <span class="area">{item.area}</span>
             </li>
           {/each}
@@ -125,6 +133,14 @@
   .task {
     color: var(--text-h);
     font-size: 0.95rem;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.15s;
+  }
+
+  a.task:hover {
+    border-bottom-color: var(--accent);
+    color: var(--accent);
   }
 
   .area {

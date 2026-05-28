@@ -4,27 +4,43 @@
       "counts": { "open": 3, "done": 7 },
       "overdue": [],
       "stalled": [
-        { "id": "p-stale-1", "name": "Integrate GWS, Obsidian, Clickup and other tools to AIS-OS" }
-      ]
+        {
+          "id": "p-stale-1",
+          "name": "Integrate GWS, Obsidian, Clickup and other tools to AIS-OS",
+          "url": "https://app.clickup.com/t/p-stale-1"
+        }
+      ],
+      "url": "https://app.clickup.com/90121757021/v/o/s/PROJECTS_PLACEHOLDER"
     },
     "DemoCases": {
       "counts": { "open": 5, "done": 0 },
       "overdue": [],
-      "stalled": []
+      "stalled": [],
+      "url": "https://app.clickup.com/90121757021/v/o/s/DEMOCASES_PLACEHOLDER"
     },
     "Marketing": {
       "counts": { "open": 8, "done": 4 },
       "overdue": [
-        { "id": "m-overdue-1", "name": "Reach out to target company for management meeting" }
+        {
+          "id": "m-overdue-1",
+          "name": "Reach out to target company for management meeting",
+          "url": "https://app.clickup.com/t/m-overdue-1"
+        }
       ],
       "stalled": [
-        { "id": "m-stale-1", "name": "Launch new LinkedIn page" }
-      ]
+        {
+          "id": "m-stale-1",
+          "name": "Launch new LinkedIn page",
+          "url": "https://app.clickup.com/t/m-stale-1"
+        }
+      ],
+      "url": "https://app.clickup.com/90121757021/v/o/s/MARKETING_PLACEHOLDER"
     },
     "Accounting": {
       "counts": { "open": 0, "done": 0 },
       "overdue": [],
-      "stalled": []
+      "stalled": [],
+      "url": "https://app.clickup.com/90121757021/v/o/s/ACCOUNTING_PLACEHOLDER"
     }
   },
   "totals": { "open": 16, "done": 11, "overdue": 1, "stalled": 2 },

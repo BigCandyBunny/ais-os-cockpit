@@ -1,6 +1,7 @@
 export interface TaskRef {
   id?: string
   name?: string
+  url?: string
 }
 
 export interface AreaCounts {
@@ -12,6 +13,7 @@ export interface AreaStatus {
   counts: AreaCounts
   overdue: TaskRef[]
   stalled: TaskRef[]
+  url?: string
 }
 
 export interface Totals {
