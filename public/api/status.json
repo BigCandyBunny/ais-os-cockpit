@@ -1,0 +1,36 @@
+{
+  "areas": {
+    "Projects": {
+      "counts": { "open": 3, "done": 7 },
+      "overdue": [],
+      "stalled": [
+        { "id": "p-stale-1", "name": "Integrate GWS, Obsidian, Clickup and other tools to AIS-OS" }
+      ]
+    },
+    "DemoCases": {
+      "counts": { "open": 5, "done": 0 },
+      "overdue": [],
+      "stalled": []
+    },
+    "Marketing": {
+      "counts": { "open": 8, "done": 4 },
+      "overdue": [
+        { "id": "m-overdue-1", "name": "Reach out to target company for management meeting" }
+      ],
+      "stalled": [
+        { "id": "m-stale-1", "name": "Launch new LinkedIn page" }
+      ]
+    },
+    "Accounting": {
+      "counts": { "open": 0, "done": 0 },
+      "overdue": [],
+      "stalled": []
+    }
+  },
+  "totals": { "open": 16, "done": 11, "overdue": 1, "stalled": 2 },
+  "generated_at": "2026-05-28T08:00:00+00:00",
+  "brief": {
+    "date": "2026-05-28",
+    "url": "https://github.com/BigCandyBunny/AIS-OS/blob/main/briefings/latest.md"
+  }
+}

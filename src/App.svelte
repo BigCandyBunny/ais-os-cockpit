@@ -1,13 +1,52 @@
 <script lang="ts">
+  import { onMount } from 'svelte'
+  import { fetchStatus } from './lib/statusClient'
+  import { PROCESS_AREAS } from './lib/types'
+  import type { AreaStatus, StatusPayload } from './lib/types'
+  import ProcessAreaCard from './lib/ProcessAreaCard.svelte'
+  import DeviationsPanel from './lib/DeviationsPanel.svelte'
+  import BriefBanner from './lib/BriefBanner.svelte'
+
+  const STATUS_URL = import.meta.env.VITE_STATUS_API_URL ?? '/api/status.json'
+
+  let status: StatusPayload | null = $state(null)
+  let error: string | null = $state(null)
+
+  const emptyArea: AreaStatus = { counts: { open: 0, done: 0 }, overdue: [], stalled: [] }
+
+  onMount(async () => {
+    try {
+      status = await fetchStatus(STATUS_URL)
+    } catch (e) {
+      error = e instanceof Error ? e.message : String(e)
+    }
+  })
 </script>
 
 <div class="app">
-  <header>
+  <header class="cockpit-header">
     <h1>AIS-OS Cockpit</h1>
     <p class="subtitle">Operating model status</p>
   </header>
+
   <main>
-    <p class="loading">Loading status…</p>
+    {#if error}
+      <p class="error">Failed to load status: {error}</p>
+    {:else if status === null}
+      <p class="loading">Loading status…</p>
+    {:else}
+      {#if status.brief}
+        <BriefBanner date={status.brief.date} url={status.brief.url} />
+      {/if}
+
+      <div class="cards">
+        {#each PROCESS_AREAS as area (area)}
+          <ProcessAreaCard {area} status={status.areas[area] ?? emptyArea} />
+        {/each}
+      </div>
+
+      <DeviationsPanel areas={status.areas} />
+    {/if}
   </main>
 </div>
 
@@ -19,7 +58,7 @@
     padding: 2rem var(--section-gutter);
   }
 
-  header {
+  .cockpit-header {
     border-bottom: 1px solid var(--border);
     padding-bottom: 1rem;
     margin-bottom: 2rem;
@@ -43,7 +82,26 @@
     text-transform: uppercase;
   }
 
-  .loading {
-    opacity: 0.6;
+  main {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+
+  .loading,
+  .error {
+    margin: 0;
+    opacity: 0.7;
+  }
+
+  .error {
+    color: var(--accent);
+    opacity: 1;
   }
 </style>
