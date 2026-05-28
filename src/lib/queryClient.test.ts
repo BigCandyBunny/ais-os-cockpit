@@ -6,6 +6,7 @@ const sample: QueryResponse = {
   prompt: 'Test?',
   kh: 'KH says hi.',
   web: 'Web says today.',
+  verified_urls: [],
 }
 
 const okJson = (body: unknown, status = 200) =>

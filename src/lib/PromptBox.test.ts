@@ -7,6 +7,10 @@ const sample: QueryResponse = {
   prompt: 'Q',
   kh: 'KH says **hi**.',
   web: 'Web says today.',
+  verified_urls: [
+    { url: 'https://ok.example.com', status: 200, title: 'OK title' },
+    { url: 'https://bad.example.com', status: 404, error: 'HTTP 404' },
+  ],
 }
 
 const okJson = (body: unknown, status = 200) =>
@@ -45,6 +49,21 @@ describe('PromptBox', () => {
     // Was the request the trimmed text?
     const [, init] = fetchSpy.mock.calls[0]
     expect(init.body).toBe(JSON.stringify({ prompt: 'Test?' }))
+  })
+
+  it('renders the verified URL list with ok/bad marks', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => okJson(sample)))
+    const { container } = render(PromptBox)
+    await fireEvent.input(container.querySelector('textarea') as HTMLTextAreaElement, { target: { value: 'Q' } })
+    await fireEvent.click(container.querySelector('button[type="submit"]') as HTMLButtonElement)
+    await waitFor(() => {
+      expect(container.querySelector('.verified')).toBeTruthy()
+    })
+    const items = container.querySelectorAll('.vurl')
+    expect(items.length).toBe(2)
+    expect(items[0].getAttribute('data-state')).toBe('ok')
+    expect(items[1].getAttribute('data-state')).toBe('bad')
+    expect(container.textContent).toMatch(/OK title/)
   })
 
   it('shows an error message when the request fails', async () => {

@@ -38,8 +38,17 @@ export interface StatusPayload {
 export const PROCESS_AREAS = ['Projects', 'DemoCases', 'Marketing', 'Accounting'] as const
 export type ProcessArea = (typeof PROCESS_AREAS)[number]
 
+export interface VerifiedUrl {
+  url: string
+  status: number | null
+  final_url?: string
+  title?: string
+  error?: string
+}
+
 export interface QueryResponse {
   prompt: string
   kh: string
   web: string
+  verified_urls: VerifiedUrl[]
 }
