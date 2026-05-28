@@ -7,7 +7,7 @@
   import DeviationsPanel from './lib/DeviationsPanel.svelte'
   import BriefBanner from './lib/BriefBanner.svelte'
 
-  const STATUS_URL = import.meta.env.VITE_STATUS_API_URL ?? '/api/status.json'
+  const STATUS_URL = import.meta.env.VITE_STATUS_API_URL ?? '/api/status'
 
   let status: StatusPayload | null = $state(null)
   let error: string | null = $state(null)
