@@ -37,3 +37,9 @@ export interface StatusPayload {
 
 export const PROCESS_AREAS = ['Projects', 'DemoCases', 'Marketing', 'Accounting'] as const
 export type ProcessArea = (typeof PROCESS_AREAS)[number]
+
+export interface QueryResponse {
+  prompt: string
+  kh: string
+  web: string
+}

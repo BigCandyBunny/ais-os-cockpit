@@ -6,6 +6,7 @@
   import ProcessAreaCard from './lib/ProcessAreaCard.svelte'
   import DeviationsPanel from './lib/DeviationsPanel.svelte'
   import BriefBanner from './lib/BriefBanner.svelte'
+  import PromptBox from './lib/PromptBox.svelte'
 
   const STATUS_URL = import.meta.env.VITE_STATUS_API_URL ?? '/api/status'
 
@@ -47,6 +48,8 @@
 
       <DeviationsPanel areas={status.areas} />
     {/if}
+
+    <PromptBox />
   </main>
 </div>
 
