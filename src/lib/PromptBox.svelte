@@ -1,6 +1,7 @@
 <script lang="ts">
   import { postQuery } from './queryClient'
   import { renderMarkdown } from './renderMarkdown'
+  import { composeShareText, shareOrCopy } from './shareResponse'
   import type { QueryResponse, VerifiedUrl } from './types'
 
   const QUERY_URL = import.meta.env.VITE_QUERY_API_URL ?? '/api/query'
@@ -9,6 +10,7 @@
   let loading: boolean = $state(false)
   let error: string | null = $state(null)
   let result: QueryResponse | null = $state(null)
+  let shareNote: string | null = $state(null)
 
   async function submit() {
     const trimmed = prompt.trim()
@@ -23,6 +25,17 @@
     } finally {
       loading = false
     }
+  }
+
+  async function share() {
+    if (!result) return
+    shareNote = null
+    const text = composeShareText(result)
+    const r = await shareOrCopy(text, `Ask AIOS — ${result.prompt}`)
+    if (r.method === 'copy') shareNote = 'Copied to clipboard.'
+    else if (r.method === 'failed') shareNote = `Could not share: ${r.error}`
+    // 'share' → leave shareNote null; the OS share sheet is its own feedback.
+    if (shareNote) setTimeout(() => { shareNote = null }, 3000)
   }
 
   function verdict(v: VerifiedUrl): { mark: string; cls: string } {
@@ -62,6 +75,11 @@
   {/if}
 
   {#if result}
+    <div class="actions">
+      <button type="button" class="ghost" on:click={share}>Share / copy</button>
+      {#if shareNote}<span class="status">{shareNote}</span>{/if}
+    </div>
+
     <article class="response">
       <h3>From your KnowledgeHub</h3>
       <div class="md">{@html renderMarkdown(result.kh)}</div>
@@ -168,6 +186,26 @@
   button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-top: 0.5rem;
+  }
+
+  button.ghost {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 0.4rem 0.9rem;
+    font-size: 0.78rem;
+  }
+
+  button.ghost:hover:not(:disabled) {
+    background: var(--accent);
+    color: var(--bg);
   }
 
   .status {
