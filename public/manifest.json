@@ -1,0 +1,32 @@
+{
+  "name": "AIS-OS Cockpit",
+  "short_name": "AIS-OS",
+  "description": "Live status across the AIS-OS operating model — ClickUp areas, deviations, briefings, and the Ask-AIOS chain.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1e2a4a",
+  "theme_color": "#1e2a4a",
+  "categories": ["productivity", "business"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
