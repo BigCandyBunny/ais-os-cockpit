@@ -15,7 +15,13 @@ export default defineConfig({
     strictPort: true,
     port: 5174,
     proxy: {
-      '/api': { target: STATUS_ENDPOINT, changeOrigin: true },
+      // Strip /api/ prefix to match tailscale serve behavior in prod.
+      // Backend listens at /status and /health.
+      '/api': {
+        target: STATUS_ENDPOINT,
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api/, ''),
+      },
     },
   },
   preview: { host: true, port: 5174 },
