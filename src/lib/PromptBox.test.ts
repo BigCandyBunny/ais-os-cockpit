@@ -119,4 +119,57 @@ describe('PromptBox', () => {
       expect((container.querySelector('textarea') as HTMLTextAreaElement).value).toBe('Q1?')
     })
   })
+
+  it('collapse button hides the form + response, keeps the header', async () => {
+    const { container } = render(PromptBox)
+    // Form is there.
+    expect(container.querySelector('textarea')).toBeTruthy()
+    const collapseBtn = container.querySelector(
+      '.window-controls button[aria-label="Collapse"]',
+    ) as HTMLButtonElement
+    expect(collapseBtn).toBeTruthy()
+    await fireEvent.click(collapseBtn)
+    // Form is gone; header remains.
+    expect(container.querySelector('textarea')).toBeNull()
+    expect(container.querySelector('h2')?.textContent).toMatch(/Ask AIOS/)
+    expect(container.querySelector('.prompt-box.collapsed')).toBeTruthy()
+    // Toggle back.
+    await fireEvent.click(
+      container.querySelector(
+        '.window-controls button[aria-label="Expand"]',
+      ) as HTMLButtonElement,
+    )
+    expect(container.querySelector('textarea')).toBeTruthy()
+  })
+
+  it('full-page button applies the .full-page class and Escape exits', async () => {
+    const { container } = render(PromptBox)
+    const fpBtn = container.querySelector(
+      '.window-controls button[aria-label="Full page"]',
+    ) as HTMLButtonElement
+    expect(fpBtn).toBeTruthy()
+    await fireEvent.click(fpBtn)
+    expect(container.querySelector('.prompt-box.full-page')).toBeTruthy()
+    await fireEvent.keyDown(window, { key: 'Escape' })
+    await waitFor(() => {
+      expect(container.querySelector('.prompt-box.full-page')).toBeNull()
+    })
+  })
+
+  it('opening full-page from a collapsed state un-collapses', async () => {
+    const { container } = render(PromptBox)
+    await fireEvent.click(
+      container.querySelector(
+        '.window-controls button[aria-label="Collapse"]',
+      ) as HTMLButtonElement,
+    )
+    expect(container.querySelector('textarea')).toBeNull()
+    await fireEvent.click(
+      container.querySelector(
+        '.window-controls button[aria-label="Full page"]',
+      ) as HTMLButtonElement,
+    )
+    expect(container.querySelector('textarea')).toBeTruthy()
+    expect(container.querySelector('.prompt-box.full-page')).toBeTruthy()
+  })
 })

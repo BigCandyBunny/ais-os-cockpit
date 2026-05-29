@@ -88,4 +88,73 @@ describe('BriefingEmbed', () => {
       expect(container.textContent).toMatch(/Briefing unreachable/)
     })
   })
+
+  it('collapse button hides the body and keeps the header', async () => {
+    vi.stubGlobal('fetch', fetchSpyFor(HTML_BODY, MD_BODY))
+    const { container } = render(BriefingEmbed)
+    await waitFor(() => {
+      expect(container.querySelector('iframe')).toBeTruthy()
+    })
+    const collapseBtn = container.querySelector(
+      '.window-controls button[aria-label="Collapse"]',
+    ) as HTMLButtonElement
+    expect(collapseBtn).toBeTruthy()
+    await fireEvent.click(collapseBtn)
+    // Body is gone; header (h2) is still there.
+    expect(container.querySelector('iframe')).toBeNull()
+    expect(container.querySelector('pre.md-source')).toBeNull()
+    expect(container.querySelector('h2')?.textContent).toMatch(/Today's briefing/)
+    expect(container.querySelector('.briefing-embed.collapsed')).toBeTruthy()
+    // Toggling back restores the body.
+    const expandBtn = container.querySelector(
+      '.window-controls button[aria-label="Expand"]',
+    ) as HTMLButtonElement
+    await fireEvent.click(expandBtn)
+    await waitFor(() => {
+      expect(container.querySelector('iframe')).toBeTruthy()
+    })
+  })
+
+  it('full-page button applies the .full-page class and Escape exits', async () => {
+    vi.stubGlobal('fetch', fetchSpyFor(HTML_BODY, MD_BODY))
+    const { container } = render(BriefingEmbed)
+    await waitFor(() => {
+      expect(container.querySelector('iframe')).toBeTruthy()
+    })
+    const fpBtn = container.querySelector(
+      '.window-controls button[aria-label="Full page"]',
+    ) as HTMLButtonElement
+    expect(fpBtn).toBeTruthy()
+    await fireEvent.click(fpBtn)
+    expect(container.querySelector('.briefing-embed.full-page')).toBeTruthy()
+    // Escape key exits full-page (UX: same as native modal pattern).
+    await fireEvent.keyDown(window, { key: 'Escape' })
+    await waitFor(() => {
+      expect(container.querySelector('.briefing-embed.full-page')).toBeNull()
+    })
+  })
+
+  it('opening full-page from a collapsed state un-collapses', async () => {
+    vi.stubGlobal('fetch', fetchSpyFor(HTML_BODY, MD_BODY))
+    const { container } = render(BriefingEmbed)
+    await waitFor(() => {
+      expect(container.querySelector('iframe')).toBeTruthy()
+    })
+    await fireEvent.click(
+      container.querySelector(
+        '.window-controls button[aria-label="Collapse"]',
+      ) as HTMLButtonElement,
+    )
+    expect(container.querySelector('iframe')).toBeNull()
+    // Now hit full-page — the body should re-appear.
+    await fireEvent.click(
+      container.querySelector(
+        '.window-controls button[aria-label="Full page"]',
+      ) as HTMLButtonElement,
+    )
+    await waitFor(() => {
+      expect(container.querySelector('iframe')).toBeTruthy()
+      expect(container.querySelector('.briefing-embed.full-page')).toBeTruthy()
+    })
+  })
 })

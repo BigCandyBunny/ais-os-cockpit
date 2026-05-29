@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount, onDestroy } from 'svelte'
   import { postQuery } from './queryClient'
   import { renderMarkdown } from './renderMarkdown'
   import { composeShareText, shareOrCopy } from './shareResponse'
@@ -21,6 +22,31 @@
   let shareNote: string | null = $state(null)
   let textareaEl: HTMLTextAreaElement | undefined = $state()
   let lastSeenToken = 0
+  // Window-management state — same pattern as BriefingEmbed.
+  let collapsed: boolean = $state(false)
+  let fullPage: boolean = $state(false)
+
+  function toggleCollapse() {
+    collapsed = !collapsed
+  }
+
+  function toggleFullPage() {
+    fullPage = !fullPage
+    if (fullPage) collapsed = false
+  }
+
+  function onKey(e: KeyboardEvent) {
+    if (e.key === 'Escape' && fullPage) {
+      fullPage = false
+    }
+  }
+
+  onMount(() => {
+    window.addEventListener('keydown', onKey)
+  })
+  onDestroy(() => {
+    window.removeEventListener('keydown', onKey)
+  })
 
   $effect(() => {
     if (presetToken !== lastSeenToken && presetPrompt) {
@@ -34,7 +60,8 @@
     }
   })
 
-  async function submit() {
+  async function submit(e?: Event) {
+    e?.preventDefault()
     const trimmed = prompt.trim()
     if (!trimmed || loading) return
     loading = true
@@ -42,8 +69,8 @@
     result = null
     try {
       result = await postQuery(QUERY_URL, trimmed)
-    } catch (e) {
-      error = e instanceof Error ? e.message : String(e)
+    } catch (err) {
+      error = err instanceof Error ? err.message : String(err)
     } finally {
       loading = false
     }
@@ -68,13 +95,39 @@
   }
 </script>
 
-<section class="prompt-box" aria-label="Ask AIOS">
+<section
+  class="prompt-box"
+  class:collapsed
+  class:full-page={fullPage}
+  aria-label="Ask AIOS"
+>
   <header>
-    <h2>Ask AIOS</h2>
-    <p class="hint">Knowledge hub first, then a current web search using that context.</p>
+    <div class="title">
+      <h2>Ask AIOS</h2>
+      <p class="hint">Knowledge hub first, then a current web search using that context.</p>
+    </div>
+    <div class="window-controls" aria-label="Window controls">
+      <button
+        type="button"
+        class="icon"
+        aria-label={collapsed ? 'Expand' : 'Collapse'}
+        aria-pressed={collapsed}
+        title={collapsed ? 'Expand' : 'Collapse'}
+        onclick={toggleCollapse}
+      >{collapsed ? '+' : '−'}</button>
+      <button
+        type="button"
+        class="icon"
+        aria-label={fullPage ? 'Exit full page' : 'Full page'}
+        aria-pressed={fullPage}
+        title={fullPage ? 'Exit full page (Esc)' : 'Full page'}
+        onclick={toggleFullPage}
+      >{fullPage ? '×' : '⛶'}</button>
+    </div>
   </header>
 
-  <form on:submit|preventDefault={submit}>
+  {#if !collapsed}
+  <form onsubmit={submit}>
     <textarea
       bind:this={textareaEl}
       bind:value={prompt}
@@ -99,7 +152,7 @@
 
   {#if result}
     <div class="actions">
-      <button type="button" class="ghost" on:click={share}>Share / copy</button>
+      <button type="button" class="ghost" onclick={share}>Share / copy</button>
       {#if shareNote}<span class="status">{shareNote}</span>{/if}
     </div>
 
@@ -129,6 +182,7 @@
       {/if}
     </article>
   {/if}
+  {/if}
 </section>
 
 <style>
@@ -141,6 +195,14 @@
     gap: 1rem;
   }
 
+  header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
   header h2 {
     font-family: var(--serif-display);
     font-weight: 400;
@@ -148,6 +210,46 @@
     color: var(--accent);
     margin: 0;
     font-variation-settings: 'SOFT' 0, 'WONK' 0;
+  }
+
+  .window-controls {
+    display: inline-flex;
+    border: 1px solid var(--border);
+  }
+
+  .window-controls .icon {
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1;
+    width: 2rem;
+    height: 1.85rem;
+    padding: 0;
+    background: transparent;
+    color: var(--accent);
+    border: none;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .window-controls .icon + .icon {
+    border-left: 1px solid var(--border);
+  }
+
+  .window-controls .icon:hover {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  .prompt-box.full-page {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    max-width: none;
+    background: var(--bg);
+    overflow: auto;
   }
 
   .hint {

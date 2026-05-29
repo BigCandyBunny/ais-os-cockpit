@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
+  import { onMount, onDestroy } from 'svelte'
 
   type Mode = 'html' | 'md'
 
@@ -11,6 +11,11 @@
   let cache: Record<Mode, string | null> = $state({ html: null, md: null })
   let loading: boolean = $state(false)
   let error: string | null = $state(null)
+  // Window-management state: collapsed hides body (keeps header); fullPage
+  // overlays the whole viewport. They're independent — full-page also
+  // implicitly expands a collapsed section.
+  let collapsed: boolean = $state(false)
+  let fullPage: boolean = $state(false)
 
   async function loadIfMissing(m: Mode): Promise<void> {
     if (cache[m] !== null) return
@@ -37,45 +42,98 @@
     mode = m
     void loadIfMissing(m)
   }
+
+  function toggleCollapse() {
+    collapsed = !collapsed
+  }
+
+  function toggleFullPage() {
+    fullPage = !fullPage
+    if (fullPage) collapsed = false
+  }
+
+  function onKey(e: KeyboardEvent) {
+    if (e.key === 'Escape' && fullPage) {
+      fullPage = false
+    }
+  }
+
+  onMount(() => {
+    window.addEventListener('keydown', onKey)
+  })
+  onDestroy(() => {
+    window.removeEventListener('keydown', onKey)
+  })
+
+  // Show the body only when not collapsed (or when full-page, which forces
+  // it visible — see toggleFullPage).
+  let showBody = $derived(!collapsed)
 </script>
 
-<section class="briefing-embed" aria-label="Today's briefing">
+<section
+  class="briefing-embed"
+  class:collapsed
+  class:full-page={fullPage}
+  aria-label="Today's briefing"
+>
   <header>
     <div class="title">
       <h2>Today's briefing</h2>
       <p class="hint">From <code>briefings/latest</code> — the same artifact the iPad reads at 06:01.</p>
     </div>
-    <div class="toggle" role="tablist" aria-label="Briefing format">
-      <button
-        type="button"
-        role="tab"
-        aria-selected={mode === 'html'}
-        class:active={mode === 'html'}
-        onclick={() => pick('html')}
-      >HTML</button>
-      <button
-        type="button"
-        role="tab"
-        aria-selected={mode === 'md'}
-        class:active={mode === 'md'}
-        onclick={() => pick('md')}
-      >Markdown</button>
+    <div class="controls">
+      <div class="toggle" role="tablist" aria-label="Briefing format">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'html'}
+          class:active={mode === 'html'}
+          onclick={() => pick('html')}
+        >HTML</button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'md'}
+          class:active={mode === 'md'}
+          onclick={() => pick('md')}
+        >Markdown</button>
+      </div>
+      <div class="window-controls" aria-label="Window controls">
+        <button
+          type="button"
+          class="icon"
+          aria-label={collapsed ? 'Expand' : 'Collapse'}
+          aria-pressed={collapsed}
+          title={collapsed ? 'Expand' : 'Collapse'}
+          onclick={toggleCollapse}
+        >{collapsed ? '+' : '−'}</button>
+        <button
+          type="button"
+          class="icon"
+          aria-label={fullPage ? 'Exit full page' : 'Full page'}
+          aria-pressed={fullPage}
+          title={fullPage ? 'Exit full page (Esc)' : 'Full page'}
+          onclick={toggleFullPage}
+        >{fullPage ? '×' : '⛶'}</button>
+      </div>
     </div>
   </header>
 
-  {#if error}
-    <p class="error" role="alert">Briefing unreachable: {error}</p>
-  {:else if loading && !cache[mode]}
-    <p class="loading">Loading briefing…</p>
-  {:else if cache[mode]}
-    {#if mode === 'html'}
-      <iframe
-        title="Briefing — HTML"
-        srcdoc={cache.html ?? ''}
-        sandbox="allow-same-origin allow-popups"
-      ></iframe>
-    {:else}
-      <pre class="md-source">{cache.md}</pre>
+  {#if showBody}
+    {#if error}
+      <p class="error" role="alert">Briefing unreachable: {error}</p>
+    {:else if loading && !cache[mode]}
+      <p class="loading">Loading briefing…</p>
+    {:else if cache[mode]}
+      {#if mode === 'html'}
+        <iframe
+          title="Briefing — HTML"
+          srcdoc={cache.html ?? ''}
+          sandbox="allow-same-origin allow-popups"
+        ></iframe>
+      {:else}
+        <pre class="md-source">{cache.md}</pre>
+      {/if}
     {/if}
   {/if}
 </section>
@@ -146,6 +204,61 @@
   .toggle button.active {
     background: var(--accent);
     color: var(--bg);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+
+  .window-controls {
+    display: inline-flex;
+    border: 1px solid var(--border);
+  }
+
+  .window-controls .icon {
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1;
+    width: 2rem;
+    height: 1.85rem;
+    padding: 0;
+    background: transparent;
+    color: var(--accent);
+    border: none;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .window-controls .icon + .icon {
+    border-left: 1px solid var(--border);
+  }
+
+  .window-controls .icon:hover {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  .briefing-embed.full-page {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    max-width: none;
+    background: var(--bg);
+    overflow: auto;
+  }
+
+  .briefing-embed.full-page iframe,
+  .briefing-embed.full-page .md-source {
+    flex: 1;
+    height: auto;
+    max-height: none;
+    min-height: 0;
   }
 
   iframe {
