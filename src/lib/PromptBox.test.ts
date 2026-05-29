@@ -78,4 +78,45 @@ describe('PromptBox', () => {
       expect(container.textContent).toMatch(/Query failed/)
     })
   })
+
+  it('fills the textarea when a presetPrompt + new presetToken arrives', async () => {
+    // SparringQueue ("Ask deeper" click) drives this: parent bumps the
+    // token + sets the prompt. Mount starts at token 0 → no-op on first paint.
+    const { container, rerender } = render(PromptBox, {
+      props: { presetPrompt: '', presetToken: 0 },
+    })
+    expect((container.querySelector('textarea') as HTMLTextAreaElement).value).toBe('')
+
+    await rerender({
+      presetPrompt: 'Why agentic AI in process industries?',
+      presetToken: 1,
+    })
+
+    await waitFor(() => {
+      const ta = container.querySelector('textarea') as HTMLTextAreaElement
+      expect(ta.value).toBe('Why agentic AI in process industries?')
+    })
+    const button = container.querySelector('button[type="submit"]') as HTMLButtonElement
+    expect(button.disabled).toBe(false)
+  })
+
+  it('re-triggers the preset on the same prompt when token bumps', async () => {
+    const { container, rerender } = render(PromptBox, {
+      props: { presetPrompt: 'Q1?', presetToken: 1 },
+    })
+    await waitFor(() => {
+      expect((container.querySelector('textarea') as HTMLTextAreaElement).value).toBe('Q1?')
+    })
+    // User edits the textarea.
+    const ta = container.querySelector('textarea') as HTMLTextAreaElement
+    await fireEvent.input(ta, { target: { value: 'edited' } })
+    expect(ta.value).toBe('edited')
+
+    // Parent clicks the same question again — token bumps, prompt stays.
+    await rerender({ presetPrompt: 'Q1?', presetToken: 2 })
+
+    await waitFor(() => {
+      expect((container.querySelector('textarea') as HTMLTextAreaElement).value).toBe('Q1?')
+    })
+  })
 })

@@ -6,11 +6,33 @@
 
   const QUERY_URL = import.meta.env.VITE_QUERY_API_URL ?? '/api/query'
 
+  // Preset prompt comes from SparringQueue ("Ask deeper" click). The
+  // `presetToken` counter forces a re-trigger when the same question is
+  // clicked twice — without it, a no-op prop change wouldn't fire the effect.
+  let { presetPrompt = '', presetToken = 0 }: {
+    presetPrompt?: string
+    presetToken?: number
+  } = $props()
+
   let prompt: string = $state('')
   let loading: boolean = $state(false)
   let error: string | null = $state(null)
   let result: QueryResponse | null = $state(null)
   let shareNote: string | null = $state(null)
+  let textareaEl: HTMLTextAreaElement | undefined = $state()
+  let lastSeenToken = 0
+
+  $effect(() => {
+    if (presetToken !== lastSeenToken && presetPrompt) {
+      lastSeenToken = presetToken
+      prompt = presetPrompt
+      // Defer focus/scroll until the DOM has the new value.
+      setTimeout(() => {
+        textareaEl?.focus()
+        textareaEl?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }, 0)
+    }
+  })
 
   async function submit() {
     const trimmed = prompt.trim()
@@ -54,6 +76,7 @@
 
   <form on:submit|preventDefault={submit}>
     <textarea
+      bind:this={textareaEl}
       bind:value={prompt}
       placeholder="Ask anything. The answer comes back in two panes — what your KnowledgeHub knows, then what the web says, informed by it."
       rows="3"

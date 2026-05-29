@@ -52,3 +52,10 @@ export interface QueryResponse {
   web: string
   verified_urls: VerifiedUrl[]
 }
+
+export interface QuestionsResponse {
+  questions: string[]
+  /** UNIX epoch (seconds) when today-questions.md was last written. Missing
+   *  on empty (day-1) responses. */
+  updated_at?: number
+}

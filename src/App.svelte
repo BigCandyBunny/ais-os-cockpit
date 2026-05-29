@@ -7,11 +7,22 @@
   import DeviationsPanel from './lib/DeviationsPanel.svelte'
   import BriefBanner from './lib/BriefBanner.svelte'
   import PromptBox from './lib/PromptBox.svelte'
+  import SparringQueue from './lib/SparringQueue.svelte'
 
   const STATUS_URL = import.meta.env.VITE_STATUS_API_URL ?? '/api/status'
 
   let status: StatusPayload | null = $state(null)
   let error: string | null = $state(null)
+
+  // Bridge SparringQueue → PromptBox. Token bumps on each click so the
+  // PromptBox $effect fires even when the same question is asked twice.
+  let presetPrompt: string = $state('')
+  let presetToken: number = $state(0)
+
+  function askDeeper(q: string) {
+    presetPrompt = q
+    presetToken += 1
+  }
 
   const emptyArea: AreaStatus = { counts: { open: 0, done: 0 }, overdue: [], stalled: [] }
 
@@ -49,7 +60,8 @@
       <DeviationsPanel areas={status.areas} />
     {/if}
 
-    <PromptBox />
+    <PromptBox {presetPrompt} {presetToken} />
+    <SparringQueue onAsk={askDeeper} />
   </main>
 </div>
 
