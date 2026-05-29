@@ -8,6 +8,7 @@
   import BriefBanner from './lib/BriefBanner.svelte'
   import PromptBox from './lib/PromptBox.svelte'
   import SparringQueue from './lib/SparringQueue.svelte'
+  import BriefingEmbed from './lib/BriefingEmbed.svelte'
 
   const STATUS_URL = import.meta.env.VITE_STATUS_API_URL ?? '/api/status'
 
@@ -60,8 +61,9 @@
       <DeviationsPanel areas={status.areas} />
     {/if}
 
-    <PromptBox {presetPrompt} {presetToken} />
     <SparringQueue onAsk={askDeeper} />
+    <BriefingEmbed />
+    <PromptBox {presetPrompt} {presetToken} />
   </main>
 </div>
 
