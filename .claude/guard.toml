@@ -1,0 +1,9 @@
+# Opted out of the standard, with the reason, until someone works here again.
+#
+# Since 2026-10-13 guard.py refuses a repo with code that has not declared
+# itself: a missing section switched its hook off silently, which is how
+# modern-statarb shipped a 50-file port on 2026-10-12 with no sprint, no
+# test-first and no review. See ~/.claude/house/enforcement.md.
+
+[off]
+all = "dormant: no commit since 2026-05-29. Declare [tdd], [spec], [review] and [ci] before the next change, and delete this line"
