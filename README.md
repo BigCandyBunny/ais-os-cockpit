@@ -1,14 +1,13 @@
 # AIS-OS Cockpit
 
-The status surface for the AIS-OS operating model. Live ClickUp state across
-the four process areas (Projects / DemoCases / Marketing / Accounting),
-deviations flagged, and the morning briefing one click away — served
-tailnet-only at `https://jrc-web.tail426763.ts.net/`.
+The status surface for the AIS-OS operating model: the morning briefing one
+click away, the sparring queue, and the AIOS prompt box — served tailnet-only
+at `https://jrc-web.tail426763.ts.net/`.
 
 This repo holds the Vite + Svelte 5 SPA. The data pipeline lives in
 [BigCandyBunny/AIS-OS](https://github.com/BigCandyBunny/AIS-OS): a Python
-status endpoint (`scripts/status_endpoint.py`) reads ClickUp, runs the status
-core (`scripts/status_core.py`), and serves the payload. We reach it via an
+status endpoint (`scripts/status_endpoint.py`) serves the latest-brief link,
+the sparring queue and the AIOS query proxy. We reach it via an
 autossh tunnel from this VM, fronted by `tailscale serve`.
 
 ## Stack
@@ -23,10 +22,8 @@ autossh tunnel from this VM, fronted by `tailscale serve`.
 | File | Role |
 |---|---|
 | `App.svelte` | Orchestrator — fetches `/api/status` on mount, renders the layout, error/loading states |
-| `lib/types.ts` | `StatusPayload`, `AreaStatus`, `TaskRef`, `BriefRef` — the on-the-wire contract |
+| `lib/types.ts` | `StatusPayload`, `BriefRef` and the query/questions types — the on-the-wire contract |
 | `lib/statusClient.ts` | Typed fetch over the status endpoint, throws on non-2xx |
-| `lib/ProcessAreaCard.svelte` | One card per process area — counts + overdue/stalled badges; heading links to the ClickUp list/space when known |
-| `lib/DeviationsPanel.svelte` | Flat back-on-track list — overdue + stalled items across all areas, each linked to its ClickUp task |
 | `lib/BriefBanner.svelte` | Latest briefing date + link |
 | `lib/renderMarkdown.ts` | Minimal Markdown→HTML for embedded briefing content |
 | `app.css` | Shared theme tokens (`--bg`, `--accent`, `--serif-display`, …) |

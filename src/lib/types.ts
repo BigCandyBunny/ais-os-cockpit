@@ -1,42 +1,11 @@
-export interface TaskRef {
-  id?: string
-  name?: string
-  url?: string
-}
-
-export interface AreaCounts {
-  open: number
-  done: number
-}
-
-export interface AreaStatus {
-  counts: AreaCounts
-  overdue: TaskRef[]
-  stalled: TaskRef[]
-  url?: string
-}
-
-export interface Totals {
-  open: number
-  done: number
-  overdue: number
-  stalled: number
-}
-
 export interface BriefRef {
   date: string
   url?: string
 }
 
 export interface StatusPayload {
-  areas: Record<string, AreaStatus>
-  totals: Totals
-  generated_at: string
   brief?: BriefRef
 }
-
-export const PROCESS_AREAS = ['Projects', 'DemoCases', 'Marketing', 'Accounting'] as const
-export type ProcessArea = (typeof PROCESS_AREAS)[number]
 
 export interface VerifiedUrl {
   url: string
