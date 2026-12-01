@@ -33,7 +33,7 @@
   <section class="sparring" aria-label="Today's sparring queue">
     <header>
       <h2>Today's sparring ({questions.length})</h2>
-      <p class="hint">Auto-derived from your calendar + ClickUp deviations. Click to load into the box above.</p>
+      <p class="hint">Auto-derived from your calendar. Click to load into the box above.</p>
     </header>
     <ul>
       {#each questions as q}

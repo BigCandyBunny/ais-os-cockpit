@@ -4,18 +4,6 @@ import App from './App.svelte'
 import type { StatusPayload } from './lib/types'
 
 const fullPayload: StatusPayload = {
-  areas: {
-    Projects: { counts: { open: 2, done: 5 }, overdue: [], stalled: [] },
-    DemoCases: { counts: { open: 1, done: 0 }, overdue: [], stalled: [] },
-    Marketing: {
-      counts: { open: 4, done: 1 },
-      overdue: [{ id: 'm1', name: 'late marketing item' }],
-      stalled: [],
-    },
-    Accounting: { counts: { open: 0, done: 0 }, overdue: [], stalled: [] },
-  },
-  totals: { open: 7, done: 6, overdue: 1, stalled: 0 },
-  generated_at: '2026-05-28T08:00:00+00:00',
   brief: { date: '2026-05-28', url: 'https://example.com/briefing.md' },
 }
 
@@ -40,23 +28,14 @@ describe('App', () => {
     expect(container.textContent).toMatch(/loading/i)
   })
 
-  it('renders the four process-area cards once status loads', async () => {
+  it('renders no process-area cards or deviations panel', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => okJson(fullPayload)))
     const { container } = render(App)
     await waitFor(() => {
-      expect(container.querySelector('[aria-label="Projects"]')).toBeTruthy()
+      expect(container.textContent).toMatch(/2026-05-28/)
     })
-    expect(container.querySelector('[aria-label="DemoCases"]')).toBeTruthy()
-    expect(container.querySelector('[aria-label="Marketing"]')).toBeTruthy()
-    expect(container.querySelector('[aria-label="Accounting"]')).toBeTruthy()
-  })
-
-  it('renders the deviations panel once status loads', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => okJson(fullPayload)))
-    const { container } = render(App)
-    await waitFor(() => {
-      expect(container.querySelector('[aria-label="Back on track"]')).toBeTruthy()
-    })
+    expect(container.querySelector('[aria-label="Projects"]')).toBeNull()
+    expect(container.querySelector('[aria-label="Back on track"]')).toBeNull()
   })
 
   it('renders the brief banner when payload.brief is present', async () => {
@@ -70,11 +49,10 @@ describe('App', () => {
   })
 
   it('skips the brief banner when payload omits brief', async () => {
-    const noBrief = { ...fullPayload, brief: undefined }
-    vi.stubGlobal('fetch', vi.fn(async () => okJson(noBrief)))
+    vi.stubGlobal('fetch', vi.fn(async () => okJson({})))
     const { container } = render(App)
     await waitFor(() => {
-      expect(container.querySelector('[aria-label="Projects"]')).toBeTruthy()
+      expect(container.textContent).not.toMatch(/loading status/i)
     })
     // No "Latest briefing" label anywhere
     expect(container.textContent).not.toMatch(/latest briefing/i)

@@ -3,14 +3,7 @@ import { fetchStatus } from './statusClient'
 import type { StatusPayload } from './types'
 
 const samplePayload: StatusPayload = {
-  areas: {
-    Projects: { counts: { open: 2, done: 5 }, overdue: [], stalled: [] },
-    DemoCases: { counts: { open: 0, done: 0 }, overdue: [], stalled: [] },
-    Marketing: { counts: { open: 3, done: 1 }, overdue: [{ id: 't1', name: 'late' }], stalled: [] },
-    Accounting: { counts: { open: 0, done: 0 }, overdue: [], stalled: [] },
-  },
-  totals: { open: 5, done: 6, overdue: 1, stalled: 0 },
-  generated_at: '2026-05-28T08:00:00+00:00',
+  brief: { date: '2026-12-01', url: 'https://example.com/latest.md' },
 }
 
 const okResponse = (body: unknown, status = 200) =>
@@ -30,10 +23,7 @@ describe('fetchStatus', () => {
 
     const got = await fetchStatus('http://macmini.tailnet/api/status')
 
-    expect(got.totals.open).toBe(5)
-    expect(got.totals.overdue).toBe(1)
-    expect(got.areas.Marketing.overdue[0].name).toBe('late')
-    expect(got.generated_at).toBe('2026-05-28T08:00:00+00:00')
+    expect(got).toEqual(samplePayload)
   })
 
   it('calls fetch with the provided url', async () => {
