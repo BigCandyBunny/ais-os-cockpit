@@ -36,8 +36,11 @@ npm run dev
 ```
 
 Defaults to port **5174** (`5173` is `jrc-web` homepage on the same VM). The
-Vite dev server proxies `/api/*` to the status endpoint at
-`http://192.168.1.15:8765` (override via `STATUS_ENDPOINT`).
+Vite dev server proxies `/api/*` to the status endpoint on the MacMini,
+`http://<lan>.15:8765`. The LAN prefix is not in this repo: it comes from
+`LAN_PREFIX`, else `~/.config/lan-prefix` (the first three octets, one line).
+`STATUS_ENDPOINT` overrides the whole target. With none of them set,
+`npm run dev` stops and says so; `npm test` and `npm run build` need none.
 
 Offline fallback: `public/api/status.json` ships a hand-shaped fixture so the
 UI renders even when the backend is unreachable. Activate it with
